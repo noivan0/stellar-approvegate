@@ -1,0 +1,109 @@
+# ApproveGate — agents propose, you sign
+
+AI agents are getting wallets. The missing piece is not another way for an
+agent to spend — it is a way for the **owner to stay the signer**. ApproveGate
+is a human-in-the-loop payment gate on Stellar:
+
+1. An agent **proposes** a payment (amount, payee, and a human-readable reason).
+2. The proposal lands in the owner's **approval inbox** with the policy shown
+   next to it (per-proposal cap, expiry window, signer = owner only).
+3. Only an **approved** proposal is signed and submitted. A **rejected**
+   proposal signs no payment. An approval that violates policy (over the cap,
+   or after the proposal expired) is **blocked at signing time**.
+4. **Every decision is anchored on-chain** as a `manageData` receipt
+   (`gate:<proposal-id>` → `approved:…` / `rejected:…` / `blocked:…`), so the
+   gate's behaviour is verifiable from transaction hashes alone — no trust in
+   our server logs required.
+
+## Why this, why now
+
+Stellar's 2026 mixtape put agent payments on mainnet (x402, MPP, agent CLI
+commands). The moment an agent can pay, the owner's question becomes: *"How do
+I know it only paid for what I agreed to?"* ApproveGate answers it with the
+smallest possible trust surface: the agent holds **no key**, the owner signs
+**only what they approved**, and the chain itself keeps the receipt — including
+for rejections and policy blocks, which is exactly the evidence an audit needs.
+
+## How to run
+
+Requirements: Node.js 20+. No environment variables, no secrets, no mainnet
+assets — the demo creates ephemeral Stellar **testnet** accounts and funds
+them via friendbot.
+
+```bash
+npm install
+npm start          # approval inbox at http://localhost:4173
+npm test           # 7 offline unit tests (fake Horizon, real tx building)
+npm run evidence   # live testnet run: approve + reject + blocked, writes evidence.json
+```
+
+In the inbox you can approve/reject the three seeded agent proposals (watch
+the 400 XLM GPU request get blocked by the 25 XLM cap) and simulate new agent
+proposals from the form. Each decision links to its receipt transaction on
+Stellar Expert.
+
+## Verified on Stellar testnet
+
+| Decision | Proposal | Tx hash | Ledger | On-chain contents |
+|---|---|---|---|---|
+| Approved | 12 XLM inference API credits | [`41e92e05…f5b92e`](https://stellar.expert/explorer/testnet/tx/41e92e05a742361b458fbc47e95911a77a086ad50a977194ffaec38793f5b92e) | 6339921 | `payment` 12 XLM + `manageData gate:ev-approve = approved:12XLM:inference API credits` |
+| Rejected | 8 XLM dataset license | [`70db2838…3b13b7`](https://stellar.expert/explorer/testnet/tx/70db2838d17b094dcdfab54afb16fe4a06ce22086d934b6738941b187b3b13b7) | 6339922 | `manageData gate:ev-reject = rejected:not this week` — **no payment op** |
+| Blocked (over limit) | 400 XLM GPU burst vs 25 XLM cap | [`0868bb2a…772231`](https://stellar.expert/explorer/testnet/tx/0868bb2adbdad860aadd3e88cfd5ebb4502b08ad1229092ee6ea9ee0af772231) | 6339923 | `manageData gate:ev-blocked = blocked:over-limit` — **no payment op** |
+| Spike (first live tx) | 1 XLM agent API credits | [`83f0426e…aeb34b`](https://stellar.expert/explorer/testnet/tx/83f0426edff6589b32e11594979287f378e36c5d4bbceb4246dbb2ad51aeb34b) | 6339846 | `payment` + receipt, memo `ApproveGate spike1` |
+
+Full Horizon read-back for the first three: [`evidence.json`](evidence.json).
+
+## Architecture
+
+```
+agent ──propose(amount, payee, reason)──▶ SpendGate (src/gate.mjs)
+                                             │  pending proposal + policy
+owner ──approve / reject (inbox UI)───────▶  │
+                                             ├─ approve ─▶ policy re-check ─▶ sign payment+receipt tx ─▶ Horizon
+                                             ├─ reject ──▶ sign receipt-only tx ──────────────────────▶ Horizon
+                                             └─ blocked ─▶ sign blocked-receipt tx (no payment) ──────▶ Horizon
+audit log (in-memory) + manageData receipts (on-chain, permanent)
+```
+
+- `src/gate.mjs` — the gate: proposal state machine, limit/expiry policy,
+  signing, receipts, Horizon read-back. The only module that touches keys.
+- `src/server.mjs` — zero-dependency HTTP server; boots ephemeral testnet
+  accounts, seeds proposals, serves the inbox and JSON API.
+- `src/inbox.html` — the approval inbox UI (no build step).
+- `src/evidence.mjs` — reproducible live evidence run.
+- `test/gate.test.mjs` — 7 tests: approved tx shape, rejection/blocked
+  receipt-only shape, expiry block, double-decision and wrong-signer refusal,
+  validation, audit order.
+
+### Design decisions
+
+- **No Soroban contract, deliberately.** The trust model is "owner is the only
+  signer"; a contract cannot strengthen that, it can only add deploy/auth
+  surface. Native payment + `manageData` receipts give atomicity (payment and
+  its approval receipt land in the same transaction) with zero contract risk.
+  A contract becomes interesting for multi-owner thresholds — noted as future
+  work, not faked here.
+- **Policy is re-checked at signing time**, not just proposal time, so an
+  approval clicked after expiry or above a lowered cap still cannot spend.
+- **Rejections and blocks are first-class on-chain events.** Most approval
+  tools only log what was paid; auditors ask what was *refused*.
+
+## Prior work & what's new
+
+The propose/approve/reject/audit inbox state machine is reused from our
+existing DecisionDeck approval inbox. Everything Stellar-specific is new for
+this hackathon: testnet account lifecycle, payment execution, `manageData`
+decision receipts, limit/expiry policy enforcement at signing time, the inbox
+UI, tests, and the evidence run.
+
+## Honest limitations
+
+- Demo signer key lives in the server process (ephemeral testnet account). In
+  production the owner would sign in their wallet (Freighter/Varial) and the
+  server would hold no key; the gate logic is unchanged.
+- Proposals/audit are in-memory; receipts on-chain are the durable record.
+- Native XLM only; issued assets and path payments are a small extension.
+
+## License
+
+MIT
