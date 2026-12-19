@@ -1,0 +1,64 @@
+{
+  "network": "stellar-testnet",
+  "owner": "GASMZDGNQVQN42J2LSNOV7LOG5KLKM7PF5YI7JLTI5CWPQO3WEW6BK6N",
+  "payee": "GDEV7Y3NGYEA45PK65MMOPKGRRXL6TJC2PHWVX7SNPHIAJ6DVQXWEMV7",
+  "results": [
+    {
+      "id": "ev-approve",
+      "status": "executed",
+      "decision": "approved by owner",
+      "hash": "41e92e05a742361b458fbc47e95911a77a086ad50a977194ffaec38793f5b92e",
+      "successful": true,
+      "memo": "ApproveGate ev-approve",
+      "createdAt": "2026-12-19T23:34:21Z",
+      "operations": [
+        {
+          "type": "payment",
+          "amount": "12.0000000",
+          "to": "GDEV7Y3NGYEA45PK65MMOPKGRRXL6TJC2PHWVX7SNPHIAJ6DVQXWEMV7"
+        },
+        {
+          "type": "manage_data",
+          "name": "gate:ev-approve",
+          "value": "approved:12XLM:inference API credits"
+        }
+      ],
+      "explorer": "https://stellar.expert/explorer/testnet/tx/41e92e05a742361b458fbc47e95911a77a086ad50a977194ffaec38793f5b92e",
+      "ledger": 6339921
+    },
+    {
+      "id": "ev-reject",
+      "status": "rejected",
+      "decision": "not this week",
+      "hash": "70db2838d17b094dcdfab54afb16fe4a06ce22086d934b6738941b187b3b13b7",
+      "successful": true,
+      "memo": "ApproveGate ev-reject",
+      "createdAt": "2026-12-19T23:34:26Z",
+      "operations": [
+        {
+          "type": "manage_data",
+          "name": "gate:ev-reject",
+          "value": "rejected:not this week"
+        }
+      ],
+      "explorer": "https://stellar.expert/explorer/testnet/tx/70db2838d17b094dcdfab54afb16fe4a06ce22086d934b6738941b187b3b13b7"
+    },
+    {
+      "id": "ev-blocked",
+      "status": "blocked",
+      "decision": "over-limit: 400 XLM exceeds the 25 XLM per-proposal cap",
+      "hash": "0868bb2adbdad860aadd3e88cfd5ebb4502b08ad1229092ee6ea9ee0af772231",
+      "successful": true,
+      "memo": "ApproveGate ev-blocked",
+      "createdAt": "2026-12-19T23:34:31Z",
+      "operations": [
+        {
+          "type": "manage_data",
+          "name": "gate:ev-blocked",
+          "value": "blocked:over-limit"
+        }
+      ],
+      "explorer": "https://stellar.expert/explorer/testnet/tx/0868bb2adbdad860aadd3e88cfd5ebb4502b08ad1229092ee6ea9ee0af772231"
+    }
+  ]
+}
