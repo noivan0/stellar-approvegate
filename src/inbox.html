@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ApproveGate — agents propose, you sign</title>
+<style>
+:root{--ink:#1c1917;--paper:#faf7f2;--card:#fff;--line:#e7e0d4;--amber:#b45309;--green:#166534;--red:#991b1b;--mut:#78716c}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
+.wrap{max-width:1060px;margin:0 auto;padding:40px 24px 64px}
+header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px double var(--ink);padding-bottom:18px;flex-wrap:wrap;gap:12px}
+h1{font-size:44px;margin:0;letter-spacing:-.02em}h1 em{color:var(--amber);font-style:normal}
+.tag{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.sub{max-width:560px;color:#44403c;margin:14px 0 0}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;margin-top:30px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+h2{font-size:13px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(28,25,23,.05)}
+.row{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
+.amt{font-size:30px;font-weight:700}.amt small{font-size:14px;color:var(--mut);font-weight:400}
+.agent{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--amber)}
+.reason{margin:6px 0 4px;font-size:17px}
+.meta{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);word-break:break-all}
+.badge{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+ padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
+.b-pending{color:var(--amber);border-color:#fcd9a8;background:#fff7e8}
+.b-executed{color:var(--green);border-color:#bbf7d0;background:#f0fdf4}
+.b-rejected{color:var(--red);border-color:#fecaca;background:#fef2f2}
+.b-blocked{color:#fff;background:var(--red);border-color:var(--red)}
+.btns{display:flex;gap:10px;margin-top:16px}
+button{font:600 15px Georgia,serif;padding:11px 22px;border-radius:8px;cursor:pointer;border:1px solid var(--ink)}
+.approve{background:var(--ink);color:#fff}.approve:hover{background:#000}
+.reject{background:transparent;color:var(--ink)}.reject:hover{background:#f5f0e6}
+button:disabled{opacity:.45;cursor:wait}
+.decision{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;font-size:14px}
+.decision a{color:var(--amber)}
+.panel{background:#1c1917;color:#e7e5e4;border-radius:10px;padding:20px 22px;margin-bottom:14px}
+.panel h2{color:#a8a29e}.panel .meta{color:#a8a29e}
+.log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.9;word-break:break-all}
+.log b{color:#fbbf24;font-weight:600}
+form{display:grid;gap:10px}input{font:15px Georgia,serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+.note{font-size:13.5px;color:var(--mut)}
+</style></head><body><div class="wrap">
+<header><div><div class="tag">Stellar testnet · human-in-the-loop payments</div>
+<h1>Approve<em>Gate</em></h1>
+<p class="sub">Your AI agents can <b>propose</b> payments. Only you can <b>sign</b> them.
+Every decision — approved, rejected, or blocked by policy — is anchored on-chain
+as a receipt anyone can verify.</p></div>
+<div class="meta" id="acct"></div></header>
+
+<div class="grid"><main>
+<h2>Approval inbox</h2><div id="list"></div>
+<div class="card"><h2>Simulate an agent proposal</h2>
+<form id="sim"><input name="reason" placeholder="What is the agent asking to pay for?" required>
+<input name="amount" type="number" step="any" min="0.1" placeholder="Amount (XLM)" required>
+<button class="approve" type="submit">Send proposal to inbox</button></form>
+<p class="note">Try 400 XLM — the policy cap blocks it at signing time, and the block itself is recorded on-chain.</p></div>
+</main><aside>
+<div class="panel"><h2>Policy</h2><div class="log" id="policy"></div></div>
+<div class="panel"><h2>Audit log</h2><div class="log" id="audit"></div></div>
+<p class="note">Demo runs on Stellar testnet with ephemeral friendbot-funded accounts.
+No real assets. The signing key never leaves this server process; in production it
+would live in the owner's wallet (e.g. Freighter/Varial) and the agent would hold no key at all.</p>
+</aside></div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+let busy=false;
+async function api(path,opts){const r=await fetch(path,opts);const j=await r.json();if(!r.ok)throw new Error(j.error);return j}
+function short(s){return s?s.slice(0,8)+'…'+s.slice(-6):''}
+function render(st){
+  $('#acct').innerHTML='owner account<br>'+short(st.owner)+'<br>payee<br>'+short(st.payee);
+  $('#policy').innerHTML=`per-proposal cap&nbsp;&nbsp;<b>${st.policy.maxPerProposalXlm} XLM</b><br>`+
+    `proposal expiry&nbsp;&nbsp;&nbsp;<b>${st.policy.proposalTtlMs/60000} min</b><br>`+
+    `signer&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>owner only</b>`;
+  $('#list').innerHTML=st.proposals.map(p=>`
+   <div class="card" data-id="${p.id}">
+    <div class="row"><span class="agent">${p.agent} · ${p.id}</span><span class="badge b-${p.status}">${p.status}</span></div>
+    <div class="row"><span class="amt">${p.amountXlm} <small>XLM</small></span>
+    <span class="meta">to ${short(p.to)}</span></div>
+    <p class="reason">“${p.reason}”</p>
+    ${p.status==='pending'?`<div class="btns">
+      <button class="approve" onclick="act('approve','${p.id}')">Approve &amp; sign</button>
+      <button class="reject" onclick="act('reject','${p.id}')">Reject</button></div>`
+    :`<div class="decision">${p.decision||''}<br>
+      <span class="meta">receipt tx ${short(p.txHash)}</span><br>
+      <a href="/verify/${p.txHash}">Horizon read-back</a> ·
+      <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/${p.txHash}">Stellar Expert ↗</a></div>`}
+   </div>`).join('');
+  $('#audit').innerHTML=st.audit.map(a=>`<div><b>${a.event}</b> ${a.id}${a.txHash?' · '+short(a.txHash):''}</div>`).join('')||'—';
+}
+async function act(action,id){
+  if(busy)return;busy=true;
+  document.querySelectorAll('button').forEach(b=>b.disabled=true);
+  const card=document.querySelector(`[data-id="${id}"] .btns`);
+  if(card)card.innerHTML='<span class="meta">signing &amp; submitting to testnet…</span>';
+  try{render(await api(`/api/${action}/${id}`,{method:'POST'}))}
+  catch(e){alert(e.message);render(await api('/api/state'))}
+  busy=false;
+}
+$('#sim').addEventListener('submit',async e=>{
+  e.preventDefault();const f=new FormData(e.target);
+  render(await api('/api/propose',{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({reason:f.get('reason'),amountXlm:f.get('amount'),agent:'simulated-agent'})}));
+  e.target.reset();
+});
+api('/api/state').then(render);
+</script></body></html>
