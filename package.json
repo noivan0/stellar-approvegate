@@ -15,7 +15,7 @@
   "scripts": {
     "evidence": "node src/evidence.mjs",
     "start": "node src/server.mjs",
-    "test": "node --test test/gate.test.mjs"
+    "test": "node --test test/gate.test.mjs test/hardening.test.mjs"
   },
   "type": "module",
   "version": "1.0.0",
