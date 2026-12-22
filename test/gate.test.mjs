@@ -50,7 +50,7 @@ test("over-limit approval is blocked: receipt anchored, no payment", async () =>
   assert.equal(p.status, "blocked");
   assert.match(p.decision, /over-limit/);
   assert.deepEqual(ops(server.submitted[0]), ["manageData"]);
-  assert.equal(Buffer.from(server.submitted[0].operations[0].value).toString(), "blocked:over-limit");
+  assert.match(Buffer.from(server.submitted[0].operations[0].value).toString(), /^blocked:over-limit:#[0-9a-f]{12}$/);
 });
 
 test("expired proposal is blocked at signing time", async () => {
