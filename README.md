@@ -47,7 +47,7 @@ them via friendbot.
 ```bash
 npm install
 npm start          # approval inbox at http://localhost:4173
-npm test           # 7 offline unit tests (fake Horizon, real tx building)
+npm test           # 17 offline tests: 7 unit + 10 adversarial/property (fake Horizon, real tx building)
 npm run evidence   # live testnet run: approve + reject + blocked, writes evidence.json
 ```
 
@@ -89,6 +89,7 @@ audit log (in-memory) + manageData receipts (on-chain, permanent)
 - `test/gate.test.mjs` — 7 tests: approved tx shape, rejection/blocked
   receipt-only shape, expiry block, double-decision and wrong-signer refusal,
   validation, audit order.
+- `test/hardening.test.mjs` — 10 adversarial tests (below).
 
 ### Design decisions
 
@@ -102,6 +103,24 @@ audit log (in-memory) + manageData receipts (on-chain, permanent)
   approval clicked after expiry or above a lowered cap still cannot spend.
 - **Rejections and blocks are first-class on-chain events.** Most approval
   tools only log what was paid; auditors ask what was *refused*.
+
+## Adversarial hardening — the part a demo never shows
+
+An approval gate that only works when everyone clicks once, slowly, in
+order, is not a gate. We attacked our own v1 and reproduced, then fixed:
+
+| Attack (reproduced on v1) | Fix | Proof |
+|---|---|---|
+| Concurrent approve+approve+reject all signed — **double payment** (status flipped only after `await submit`) | Decision claimed synchronously before any await; ambiguous submit outcome quarantines as `unknown`, never re-pends for a retry | adversarial test + fuzz |
+| Cap-splitting: 10×25 XLM proposals drained **250 XLM** under a 25 cap | Rolling 24h aggregate cap (50 XLM) counting in-flight reservations, so concurrent splits cannot race past it | executed total = 50, 8 blocked |
+| `Infinity` and `0.30000000000000004` XLM accepted as amounts | Exact stroop integer arithmetic; >7dp / non-finite refused; 25.0000001 (1 stroop over) blocked | boundary tests |
+| Approval 1ms before expiry produced a tx valid 60s **past** expiry | Tx `timeBounds.maxTime` clamped to proposal expiry; boundary instant already expired | maxTime asserted |
+| Long proposal ids collided after 64-byte receipt truncation | Receipts carry a SHA-256 digest of the canonical proposal; long ids named by digest | distinct name+value asserted |
+| Audit log was a rewritable array | Hash-chained entries, `verifyAuditChain()` | tamper test |
+
+Seeded fuzz: **3,000 random concurrent approve/reject decisions** across 60
+rounds assert ≤1 payment per proposal, executed total ≤ window cap, and an
+intact audit chain. `npm test` — 17/17 offline, no network, no secrets.
 
 ## Prior work & what's new
 
