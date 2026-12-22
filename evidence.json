@@ -41,7 +41,8 @@
           "value": "rejected:not this week"
         }
       ],
-      "explorer": "https://stellar.expert/explorer/testnet/tx/70db2838d17b094dcdfab54afb16fe4a06ce22086d934b6738941b187b3b13b7"
+      "explorer": "https://stellar.expert/explorer/testnet/tx/70db2838d17b094dcdfab54afb16fe4a06ce22086d934b6738941b187b3b13b7",
+      "ledger": 6339922
     },
     {
       "id": "ev-blocked",
@@ -58,7 +59,8 @@
           "value": "blocked:over-limit"
         }
       ],
-      "explorer": "https://stellar.expert/explorer/testnet/tx/0868bb2adbdad860aadd3e88cfd5ebb4502b08ad1229092ee6ea9ee0af772231"
+      "explorer": "https://stellar.expert/explorer/testnet/tx/0868bb2adbdad860aadd3e88cfd5ebb4502b08ad1229092ee6ea9ee0af772231",
+      "ledger": 6339923
     }
   ]
 }
