@@ -2,7 +2,7 @@
 
 ```bash
 npm install
-npm test           # 7 offline tests, no network, no secrets
+npm test           # 17 offline tests (7 unit + 10 adversarial/fuzz), no network, no secrets
 npm start          # inbox at http://localhost:4173 (first boot funds ephemeral
                    # testnet accounts via friendbot, ~15s; URL prints when ready)
 npm run evidence   # optional: fresh live testnet approve/reject/blocked run
