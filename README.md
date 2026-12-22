@@ -24,6 +24,20 @@ smallest possible trust surface: the agent holds **no key**, the owner signs
 **only what they approved**, and the chain itself keeps the receipt — including
 for rejections and policy blocks, which is exactly the evidence an audit needs.
 
+## Who it is for
+
+- **Solo builders and small teams running spending agents** (research, data,
+  infra top-ups) who want a hard cap and an approve/reject tap instead of a
+  hot wallet in the agent.
+- **Finance/ops owners** who must answer "what did the agent try to spend,
+  and who said yes?" — including the refusals, which is why rejected and
+  blocked decisions are anchored too.
+- **Agent-platform developers** who need a drop-in owner-consent gate:
+  `src/gate.mjs` is the whole policy/signing core, framework-free.
+
+Demo video (58s, real inbox → live testnet decisions → Horizon read-back):
+[demo/approvegate-demo.mp4](demo/approvegate-demo.mp4)
+
 ## How to run
 
 Requirements: Node.js 20+. No environment variables, no secrets, no mainnet
@@ -37,7 +51,8 @@ npm test           # 7 offline unit tests (fake Horizon, real tx building)
 npm run evidence   # live testnet run: approve + reject + blocked, writes evidence.json
 ```
 
-In the inbox you can approve/reject the three seeded agent proposals (watch
+First boot funds two ephemeral accounts via friendbot (parallel, usually
+under ~15s; the console prints the inbox URL when ready). In the inbox you can approve/reject the three seeded agent proposals (watch
 the 400 XLM GPU request get blocked by the 25 XLM cap) and simulate new agent
 proposals from the form. Each decision links to its receipt transaction on
 Stellar Expert.
