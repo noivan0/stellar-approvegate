@@ -12,8 +12,7 @@ const payee = Keypair.random();
 const gate = new SpendGate();
 
 console.log("Funding ephemeral testnet accounts via friendbot…");
-await fundTestnet(owner.publicKey());
-await fundTestnet(payee.publicKey());
+await Promise.all([fundTestnet(owner.publicKey()), fundTestnet(payee.publicKey())]);
 console.log("Owner:", owner.publicKey());
 
 gate.propose({ id: "api-credits", from: owner.publicKey(), to: payee.publicKey(), amountXlm: 12,
