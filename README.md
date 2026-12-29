@@ -1,5 +1,18 @@
 # ApproveGate — agents propose, you sign
 
+![ApproveGate approval inbox on Stellar testnet](docs/media/inbox.png)
+
+**Judge path (60 seconds):** watch the [58s demo](demo/approvegate-demo.mp4) →
+click any tx hash in [Verified on Stellar testnet](#verified-on-stellar-testnet)
+→ `npm install && npm test` (17/17, offline) → `npm start` for the live inbox.
+
+| Judging criterion | Where the proof is |
+|---|---|
+| Working product (30) | Live testnet approve/reject/blocked txs + Horizon read-back in `evidence.json`; one-command run |
+| Innovation (25) | Rejections and policy blocks anchored on-chain as first-class receipts, atomically with payment; agent holds no key |
+| Market fit (25) | Owner-consent layer for 2026 agent payments (x402/MPP on Stellar); named users below |
+| Code quality (20) | 17 tests incl. 3,000-decision fuzz; adversarial hardening table; zero-dependency server |
+
 AI agents are getting wallets. The missing piece is not another way for an
 agent to spend — it is a way for the **owner to stay the signer**. ApproveGate
 is a human-in-the-loop payment gate on Stellar:
