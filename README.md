@@ -67,6 +67,8 @@ Stellar Expert.
 | Spike (first live tx) | 1 XLM agent API credits | [`83f0426e…aeb34b`](https://stellar.expert/explorer/testnet/tx/83f0426edff6589b32e11594979287f378e36c5d4bbceb4246dbb2ad51aeb34b) | 6339846 | `payment` + receipt, memo `ApproveGate spike1` |
 
 Full Horizon read-back for the first three: [`evidence.json`](evidence.json).
+Re-verified 2026-12-29 (deadline eve): `npm test` 17/17 pass and all three
+transaction hashes still resolve (HTTP 200) on Horizon testnet.
 
 ## Architecture
 
