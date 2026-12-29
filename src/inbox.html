@@ -2,49 +2,50 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ApproveGate — agents propose, you sign</title>
 <style>
-:root{--ink:#1c1917;--paper:#faf7f2;--card:#fff;--line:#e7e0d4;--amber:#b45309;--green:#166534;--red:#991b1b;--mut:#78716c}
+:root{--ink:#1c1917;--paper:#faf7f2;--card:#fff;--line:#e7e0d4;--amber:#92400e;--green:#166534;--red:#991b1b;--mut:#5f5954}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Georgia,'Times New Roman',serif}
-.wrap{max-width:1060px;margin:0 auto;padding:40px 24px 64px}
+.wrap{max-width:1060px;margin:0 auto;padding:48px 24px 64px}
 header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px double var(--ink);padding-bottom:18px;flex-wrap:wrap;gap:12px}
-h1{font-size:44px;margin:0;letter-spacing:-.02em}h1 em{color:var(--amber);font-style:normal}
-.tag{font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+h1{font-size:49px;line-height:1.1;margin:0;letter-spacing:-.02em}h1 em{color:var(--amber);font-style:normal}
+.tag{font-family:system-ui,sans-serif;font-size:13px;font-weight:700;color:var(--amber)}
 .sub{max-width:560px;color:#44403c;margin:14px 0 0}
 .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:28px;margin-top:30px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
-h2{font-size:13px;font-family:ui-monospace,Menlo,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px;margin-bottom:14px;box-shadow:0 1px 2px rgba(28,25,23,.05)}
+h2{font-size:16px;font-family:system-ui,sans-serif;font-weight:800;color:var(--ink);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:24px;margin-bottom:14px;}
 .row{display:flex;justify-content:space-between;gap:16px;align-items:baseline}
-.amt{font-size:30px;font-weight:700}.amt small{font-size:14px;color:var(--mut);font-weight:400}
+.amt{font-size:31px;font-weight:700}.amt small{font-size:14px;color:var(--mut);font-weight:400}
 .agent{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--amber)}
 .reason{margin:6px 0 4px;font-size:17px}
 .meta{font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--mut);word-break:break-all}
-.badge{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
- padding:3px 9px;border-radius:99px;border:1px solid var(--line)}
+.badge{display:inline-block;font-family:system-ui,sans-serif;font-size:13px;font-weight:700;
+ padding:0 8px;border-radius:4px;border:1px solid var(--line)}
 .b-pending{color:var(--amber);border-color:#fcd9a8;background:#fff7e8}
 .b-executed{color:var(--green);border-color:#bbf7d0;background:#f0fdf4}
 .b-rejected{color:var(--red);border-color:#fecaca;background:#fef2f2}
 .b-blocked{color:#fff;background:var(--red);border-color:var(--red)}
 .btns{display:flex;gap:10px;margin-top:16px}
-button{font:600 15px Georgia,serif;padding:11px 22px;border-radius:8px;cursor:pointer;border:1px solid var(--ink)}
+button{font:700 16px system-ui,sans-serif;padding:12px 24px;border-radius:4px;transition:background .2s cubic-bezier(.2,0,0,1);cursor:pointer;border:1px solid var(--ink)}
 .approve{background:var(--ink);color:#fff}.approve:hover{background:#000}
 .reject{background:transparent;color:var(--ink)}.reject:hover{background:#f5f0e6}
 button:disabled{opacity:.45;cursor:wait}
 .decision{margin-top:14px;border-top:1px dashed var(--line);padding-top:12px;font-size:14px}
 .decision a{color:var(--amber)}
-.panel{background:#1c1917;color:#e7e5e4;border-radius:10px;padding:20px 22px;margin-bottom:14px}
-.panel h2{color:#a8a29e}.panel .meta{color:#a8a29e}
+.panel{background:#1c1917;color:#e7e5e4;border-radius:4px;padding:24px;margin-bottom:14px}
+.panel h2{color:#e7e5e4}.panel .meta{color:#a8a29e}
 .log{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.9;word-break:break-all}
 .log b{color:#fbbf24;font-weight:600}
-form{display:grid;gap:10px}input{font:15px Georgia,serif;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;width:100%}
+form{display:grid;gap:10px}input{font:16px system-ui,sans-serif;padding:12px 16px;border:1px solid #b8ab96;border-radius:4px;background:#fff;width:100%}
 .note{font-size:13.5px;color:var(--mut)}
 .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}@media(max-width:820px){.strip{grid-template-columns:repeat(2,1fr)}}
-.stat{background:#1c1917;color:#faf7f2;border-radius:10px;padding:14px 16px}.stat b{display:block;font-size:24px;line-height:1.1}.stat span{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#d6d3d1}
+.stat{background:#1c1917;color:#faf7f2;border-radius:4px;padding:16px}.stat b{display:block;font-size:24px;line-height:1.1}.stat span{font-family:system-ui,sans-serif;font-size:13px;color:#d6d3d1}
 .meter{height:6px;background:#eee5d5;border-radius:99px;margin-top:10px;overflow:hidden}.meter i{display:block;height:100%;background:var(--amber);border-radius:99px}.meter.over i{background:var(--red)}
 .cap{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--mut);margin-top:5px}.cap.over{color:var(--red);font-weight:700}
-.card.pending{border:2px solid var(--amber);box-shadow:0 6px 20px rgba(180,83,9,.14)}
+.card.pending{border:2px solid var(--amber);}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
 .approve{flex:1}.reject{flex:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><div class="wrap">
-<header><div><div class="tag">Stellar testnet · human-in-the-loop payments</div>
+<header><div><div class="tag">Stellar testnet — human-in-the-loop payments</div>
 <h1>Approve<em>Gate</em></h1>
 <p class="sub">Your AI agents can <b>propose</b> payments. Only you can <b>sign</b> them.
 Every decision — approved, rejected, or blocked by policy — is anchored on-chain
@@ -94,7 +95,7 @@ function render(st){
     :`<div class="decision">${p.decision||''}<br>
       <span class="meta">receipt tx ${short(p.txHash)}</span><br>
       <a href="/verify/${p.txHash}">Horizon read-back</a> ·
-      <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/${p.txHash}">Stellar Expert ↗</a></div>`}
+      <a target="_blank" href="https://stellar.expert/explorer/testnet/tx/${p.txHash}">Stellar Expert</a></div>`}
    </div>`).join('');
   $('#audit').innerHTML=st.audit.map(a=>`<div><b>${a.event}</b> ${a.id}${a.txHash?' · '+short(a.txHash):''}</div>`).join('')||'—';
 }
